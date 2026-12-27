@@ -170,6 +170,29 @@ sorting-spec: |
 
 `by-metadata: <字段名>` 告诉插件按哪个元数据字段排序。
 
+### 🎯 按元数据值分组（上游新增）
+
+`with-metadata:` 配合 `matching:` 可以按元数据的具体值分组：
+
+```yaml
+---
+sorting-spec: |
+  target-folder: 读书笔记
+  with-metadata: status matching: value(reading)
+  with-metadata: status matching: value(unread)
+  with-metadata: status matching: value(complete)
+---
+```
+
+- 单值：`value(text)`（忽略大小写，内嵌数字按数值比较）、`valueE`（真字典序）、`valueD(text:默认值)` / `valueED`、`valueN(5)`（整数）、`valueF(5.0)`（浮点）、`valueB(true)`（布尔）
+- 范围：`range[a,b]`、`rangeE`、`rangeN[1,10]`、`rangeF[1.0,10.0]`；`[`/`]` 含边界，`(`/`)` 不含，可留空一端（如 `rangeN[20,)`）
+- 列表（`tags`、`aliases` 等）：`contains(x)`、`containsAny(x,y)`、`containsAll(x,y)`，均支持 E/D/N/F/B 变体
+- `not-empty-value`：有值即匹配（`0`、`false` 算有值，空字符串 / 空列表不算）
+- 带默认值的匹配器会作用于所有缺该字段的条目（含无笔记的文件夹和非 Markdown 文件），可用 `/:files` 等前缀缩小范围
+- 元数据变更后不会自动刷新排序，需执行 `sort on` 或点侧边栏图标
+
+完整语法（转义、空格、边界规则）见 [docs/manual.md 的 Grouping by metadata values](docs/manual.md#grouping-by-metadata-values)（英文）。
+
 ### 🏷️ 隐藏项目
 
 在排序中隐藏特定文件或文件夹（需要完整文件名，含扩展名）：
